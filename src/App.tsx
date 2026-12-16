@@ -1,0 +1,35 @@
+import { Route, Routes } from 'react-router'
+import { RequireAdmin, RequireAuth } from './auth/guards'
+import Layout from './components/Layout'
+import ForgotPassword from './pages/ForgotPassword'
+import Login from './pages/Login'
+import NotFound from './pages/NotFound'
+import Placeholder from './pages/Placeholder'
+import Profile from './pages/Profile'
+import Setup from './pages/Setup'
+
+export default function App() {
+  return (
+    <Routes>
+      <Route path="/login" element={<Login />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route element={<RequireAuth />}>
+        <Route path="/setup" element={<Setup />} />
+        <Route element={<Layout />}>
+          <Route index element={<Placeholder title="Dashboard" />} />
+          <Route path="/schedule" element={<Placeholder title="My Schedule" />} />
+          <Route path="/events/:id" element={<Placeholder title="Event" />} />
+          <Route path="/profile" element={<Profile />} />
+          <Route path="/admin" element={<RequireAdmin />}>
+            <Route path="calendar" element={<Placeholder title="Calendar" />} />
+            <Route path="requests" element={<Placeholder title="Requests" />} />
+            <Route path="users" element={<Placeholder title="Users" />} />
+            <Route path="events/new" element={<Placeholder title="New event" />} />
+            <Route path="events/:id/edit" element={<Placeholder title="Edit event" />} />
+          </Route>
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Route>
+    </Routes>
+  )
+}
