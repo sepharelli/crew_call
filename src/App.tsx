@@ -8,6 +8,7 @@ import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import Placeholder from './pages/Placeholder'
 import Profile from './pages/Profile'
+import Schedule from './pages/Schedule'
 import Setup from './pages/Setup'
 
 export default function App() {
@@ -19,7 +20,7 @@ export default function App() {
         <Route path="/setup" element={<Setup />} />
         <Route element={<Layout />}>
           <Route index element={<Dashboard />} />
-          <Route path="/schedule" element={<Placeholder title="My Schedule" />} />
+          <Route path="/schedule" element={<Schedule />} />
           <Route path="/events/:id" element={<EventDetail />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/admin" element={<RequireAdmin />}>
