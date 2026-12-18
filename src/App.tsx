@@ -3,6 +3,7 @@ import { RequireAdmin, RequireAuth } from './auth/guards'
 import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
 import EventDetail from './pages/EventDetail'
+import EventEditor from './pages/EventEditor'
 import ForgotPassword from './pages/ForgotPassword'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
@@ -27,8 +28,8 @@ export default function App() {
             <Route path="calendar" element={<Placeholder title="Calendar" />} />
             <Route path="requests" element={<Placeholder title="Requests" />} />
             <Route path="users" element={<Placeholder title="Users" />} />
-            <Route path="events/new" element={<Placeholder title="New event" />} />
-            <Route path="events/:id/edit" element={<Placeholder title="Edit event" />} />
+            <Route path="events/new" element={<EventEditor />} />
+            <Route path="events/:id/edit" element={<EventEditor />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Route>

@@ -1,12 +1,13 @@
 import { useCallback } from 'react'
 import { Download } from 'lucide-react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
+import { useAuth } from '../auth/auth-context'
 import ActionButton from '../components/ActionButton'
 import LoadError from '../components/LoadError'
 import Loading from '../components/Loading'
 import PositionRow from '../components/PositionRow'
 import { fetchEvent, getFileUrl } from '../lib/events'
-import { formatDate, formatTime, formatTimeFrom, mapsUrl } from '../lib/format'
+import { displayName, formatDate, formatTime, formatTimeFrom, mapsUrl } from '../lib/format'
 import type { EventFile } from '../lib/types'
 import { useLoad } from '../lib/useLoad'
 import NotFound from './NotFound'
@@ -21,6 +22,7 @@ async function download(file: EventFile) {
 }
 
 function Detail({ id }: { id: string }) {
+  const { isAdmin } = useAuth()
   const load = useCallback(() => fetchEvent(id), [id])
   const { loading, data: event, error, reload } = useLoad(load)
 
@@ -30,7 +32,14 @@ function Detail({ id }: { id: string }) {
   return (
     <>
       <p className="event-date">{formatDate(event.call_time)}</p>
-      <h1>{event.name}</h1>
+      <div className="page-head">
+        <h1>{event.name}</h1>
+        {isAdmin && (
+          <Link to={`/admin/events/${id}/edit`} className="button button-small button-outline">
+            Edit
+          </Link>
+        )}
+      </div>
       {error && <LoadError message={error} onRetry={reload} />}
       <div className="event-detail">
         <section className="card">
@@ -82,7 +91,7 @@ function Detail({ id }: { id: string }) {
                   onChange={reload}
                 >
                   <p className="position-crew">
-                    {crew.map((a) => a.profile.full_name || a.profile.email).join(', ') ||
+                    {crew.map((a) => displayName(a.profile)).join(', ') ||
                       'Nobody yet'}
                   </p>
                 </PositionRow>
