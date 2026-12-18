@@ -12,6 +12,7 @@ import Profile from './pages/Profile'
 import Requests from './pages/Requests'
 import Schedule from './pages/Schedule'
 import Setup from './pages/Setup'
+import Users from './pages/Users'
 
 export default function App() {
   return (
@@ -28,7 +29,7 @@ export default function App() {
           <Route path="/admin" element={<RequireAdmin />}>
             <Route path="calendar" element={<Placeholder title="Calendar" />} />
             <Route path="requests" element={<Requests />} />
-            <Route path="users" element={<Placeholder title="Users" />} />
+            <Route path="users" element={<Users />} />
             <Route path="events/new" element={<EventEditor />} />
             <Route path="events/:id/edit" element={<EventEditor />} />
           </Route>
