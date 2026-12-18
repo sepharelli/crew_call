@@ -32,6 +32,13 @@ export function toLocalInput(iso: string) {
   return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
 }
 
+// Takes and returns a datetime-local value. Treating it as UTC keeps daylight saving out of it.
+export function addHour(local: string) {
+  const date = new Date(`${local}Z`)
+  if (Number.isNaN(date.getTime())) return ''
+  return new Date(date.getTime() + 3_600_000).toISOString().slice(0, 16)
+}
+
 export const displayName = (profile: Pick<Profile, 'full_name' | 'email'>) =>
   profile.full_name || profile.email
 
