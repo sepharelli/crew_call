@@ -1,4 +1,5 @@
 import { Link } from 'react-router'
+import { useAuth } from '../auth/auth-context'
 import EventFacts from '../components/EventFacts'
 import LoadError from '../components/LoadError'
 import Loading from '../components/Loading'
@@ -7,13 +8,21 @@ import { fetchUpcomingEvents } from '../lib/events'
 import { useLoad } from '../lib/useLoad'
 
 export default function Dashboard() {
+  const { isAdmin } = useAuth()
   const { loading, data: events, error, reload } = useLoad(fetchUpcomingEvents)
 
   if (loading) return <Loading />
 
   return (
     <>
-      <h1>Upcoming events</h1>
+      <div className="page-head">
+        <h1>Upcoming events</h1>
+        {isAdmin && (
+          <Link to="/admin/events/new" className="button button-small">
+            New event
+          </Link>
+        )}
+      </div>
       {error && <LoadError message={error} onRetry={reload} />}
       {events?.length === 0 && (
         <div className="card">

@@ -3,13 +3,16 @@ import { RequireAdmin, RequireAuth } from './auth/guards'
 import Layout from './components/Layout'
 import Dashboard from './pages/Dashboard'
 import EventDetail from './pages/EventDetail'
+import EventEditor from './pages/EventEditor'
 import ForgotPassword from './pages/ForgotPassword'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import Placeholder from './pages/Placeholder'
 import Profile from './pages/Profile'
+import Requests from './pages/Requests'
 import Schedule from './pages/Schedule'
 import Setup from './pages/Setup'
+import Users from './pages/Users'
 
 export default function App() {
   return (
@@ -25,10 +28,10 @@ export default function App() {
           <Route path="/profile" element={<Profile />} />
           <Route path="/admin" element={<RequireAdmin />}>
             <Route path="calendar" element={<Placeholder title="Calendar" />} />
-            <Route path="requests" element={<Placeholder title="Requests" />} />
-            <Route path="users" element={<Placeholder title="Users" />} />
-            <Route path="events/new" element={<Placeholder title="New event" />} />
-            <Route path="events/:id/edit" element={<Placeholder title="Edit event" />} />
+            <Route path="requests" element={<Requests />} />
+            <Route path="users" element={<Users />} />
+            <Route path="events/new" element={<EventEditor />} />
+            <Route path="events/:id/edit" element={<EventEditor />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Route>

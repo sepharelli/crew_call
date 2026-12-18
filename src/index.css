@@ -82,18 +82,22 @@ form {
   gap: 1rem;
 }
 
-form p {
+form p,
+form h2 {
   margin: 0;
 }
 
 label {
   display: grid;
+  min-width: 0;
   gap: 0.35rem;
   font-size: 0.9rem;
   font-weight: 600;
 }
 
-input {
+input,
+select,
+textarea {
   width: 100%;
   padding: 0.65rem 0.75rem;
   font: inherit;
@@ -103,6 +107,10 @@ input {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 8px;
+}
+
+textarea {
+  resize: vertical;
 }
 
 .form-error {
@@ -158,6 +166,18 @@ input {
   color: var(--text);
   background: none;
   border: 1px solid var(--border);
+}
+
+.button-danger,
+.button-danger:hover {
+  background: var(--error);
+}
+
+a.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
 }
 
 /* signed out pages */
@@ -276,6 +296,33 @@ input {
 
 .profile-form {
   max-width: 28rem;
+}
+
+.page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.page-head h1 {
+  min-width: 0;
+  margin: 0.3rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.page-head .button {
+  flex-shrink: 0;
+}
+
+.sr-only {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* events */
@@ -444,6 +491,136 @@ input {
   flex-shrink: 0;
 }
 
+/* admin */
+
+.editor,
+.editor-side,
+.users {
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+.editor > *,
+.editor-side > *,
+.users > * {
+  min-width: 0;
+}
+
+.quantities {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.quantities legend {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  font-weight: 600;
+}
+
+.form-actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.crew-position {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.crew-position h3 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 1rem;
+}
+
+.panel-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.35rem 0;
+}
+
+.panel-name,
+.panel-row select {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.file-input {
+  margin: 1rem 0;
+}
+
+/* each row is its own block on phones, a real table from 800px up */
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table thead {
+  display: none;
+}
+
+.table tr,
+.table td {
+  display: block;
+}
+
+.table tr {
+  padding: 0.9rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.table tr:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.table tr:last-child {
+  padding-bottom: 0;
+}
+
+.table td {
+  padding: 0.15rem 0;
+  overflow-wrap: anywhere;
+}
+
+.table td:empty {
+  display: none;
+}
+
+.cell-date::before {
+  content: 'Requested ';
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.conflict {
+  display: flex;
+  gap: 0.4rem;
+  margin: 0.25rem 0 0;
+  font-size: 0.9rem;
+}
+
+.conflict svg {
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+  color: var(--accent);
+}
+
 @media (min-width: 800px) {
   .event-grid {
     grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr));
@@ -496,5 +673,83 @@ input {
 
   .page {
     padding: 2rem 1rem;
+  }
+
+  .editor {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .event-form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .event-form > .field-wide {
+    grid-column: 1 / -1;
+  }
+
+  .quantities {
+    grid-template-columns: repeat(4, 1fr);
+  }
+
+  .form-actions .button {
+    justify-self: start;
+  }
+
+  .users {
+    grid-template-columns: 18rem minmax(0, 1fr);
+  }
+
+  .table thead {
+    display: table-header-group;
+  }
+
+  .table tr {
+    display: table-row;
+    padding: 0;
+  }
+
+  .table th,
+  .table td,
+  .table td:empty {
+    display: table-cell;
+    padding: 0.75rem 0.75rem 0.75rem 0;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table th {
+    padding-top: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .table tr:last-child td {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .table td:last-child {
+    padding-right: 0;
+  }
+
+  .table .staffing,
+  .cell-date {
+    white-space: nowrap;
+  }
+
+  .cell-date::before {
+    content: none;
+  }
+
+  .row-actions {
+    justify-content: flex-end;
+    min-width: max-content;
+  }
+
+  .row-actions .action-error {
+    width: 0;
+    min-width: 100%;
   }
 }

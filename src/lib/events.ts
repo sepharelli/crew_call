@@ -17,7 +17,7 @@ export async function fetchUpcomingEvents(): Promise<DashboardEvent[]> {
       `${SUMMARY},
       positions:event_positions (
         id, quantity_needed,
-        type:position_types (name, sort_order),
+        type:position_types (id, name, sort_order),
         assignments (id, status, user_id)
       )`,
     )
@@ -37,7 +37,7 @@ export async function fetchEvent(id: string): Promise<EventDetails | null> {
       `${SUMMARY}, organizer, needs, details,
       positions:event_positions (
         id, quantity_needed,
-        type:position_types (name, sort_order),
+        type:position_types (id, name, sort_order),
         assignments (
           id, status, user_id,
           profile:profiles!assignments_user_id_fkey (full_name, email)
@@ -67,7 +67,7 @@ export async function fetchSchedule(userId: string): Promise<ScheduleEntry[]> {
     .select(
       `id, status,
       position:event_positions!inner (
-        type:position_types (name, sort_order),
+        type:position_types (id, name, sort_order),
         event:events!inner (${SUMMARY})
       )`,
     )
