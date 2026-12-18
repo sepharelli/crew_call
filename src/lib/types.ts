@@ -17,6 +17,7 @@ export type Assignment = {
 }
 
 export type PositionType = {
+  id: number
   name: string
   sort_order: number
 }
@@ -72,4 +73,30 @@ export type ScheduleEntry = {
     type: PositionType
     event: EventSummary
   }
+}
+
+export type EventFields = {
+  name: string
+  organizer: string | null
+  venue_name: string | null
+  address: string | null
+  call_time: string
+  start_time: string
+  end_time: string
+  needs: string | null
+  details: string | null
+}
+
+export type PendingRequest = {
+  id: string
+  user_id: string
+  created_at: string
+  profile: Pick<Profile, 'full_name' | 'email'>
+  position: {
+    quantity_needed: number
+    type: PositionType
+    assignments: Pick<Assignment, 'status'>[]
+    event: EventSummary
+  }
+  conflicts: EventSummary[]
 }

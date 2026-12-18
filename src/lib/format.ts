@@ -1,4 +1,4 @@
-import type { EventSummary } from './types'
+import type { EventSummary, Profile } from './types'
 
 const time = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' })
 
@@ -25,6 +25,15 @@ export function mapsUrl({ venue_name, address }: Pick<EventSummary, 'venue_name'
   const query = [venue_name, address].filter(Boolean).join(', ')
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`
 }
+
+// datetime-local inputs use the browser's time zone with no offset
+export function toLocalInput(iso: string) {
+  const date = new Date(iso)
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16)
+}
+
+export const displayName = (profile: Pick<Profile, 'full_name' | 'email'>) =>
+  profile.full_name || profile.email
 
 // Supabase query errors are plain objects, not Error instances
 export function errorMessage(error: unknown) {
