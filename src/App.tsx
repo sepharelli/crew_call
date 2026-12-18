@@ -5,6 +5,7 @@ import Dashboard from './pages/Dashboard'
 import EventDetail from './pages/EventDetail'
 import EventEditor from './pages/EventEditor'
 import ForgotPassword from './pages/ForgotPassword'
+import Locations from './pages/Locations'
 import Login from './pages/Login'
 import NotFound from './pages/NotFound'
 import Placeholder from './pages/Placeholder'
@@ -30,6 +31,7 @@ export default function App() {
             <Route path="calendar" element={<Placeholder title="Calendar" />} />
             <Route path="requests" element={<Requests />} />
             <Route path="users" element={<Users />} />
+            <Route path="locations" element={<Locations />} />
             <Route path="events/new" element={<EventEditor />} />
             <Route path="events/:id/edit" element={<EventEditor />} />
           </Route>

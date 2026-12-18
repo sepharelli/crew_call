@@ -18,7 +18,7 @@ export default function Users() {
     <>
       <h1>Users</h1>
       {error && <LoadError message={error} onRetry={reload} />}
-      <div className="users">
+      <div className="side-form">
         <InviteForm onInvited={reload} />
         {users && (
           <div className="card">
