@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { saveEvent } from '../lib/admin'
-import { errorMessage, toLocalInput } from '../lib/format'
+import { addHour, errorMessage, toLocalInput } from '../lib/format'
 import type { EventDetails, PositionType } from '../lib/types'
+import LocationPicker from './LocationPicker'
 
 type Props = {
   event: EventDetails | null
@@ -33,6 +34,8 @@ export default function EventForm({ event, types, onSaved }: Props) {
       }),
     ),
   )
+  // start and end follow along an hour later until someone sets them by hand
+  const [manual, setManual] = useState({ start: Boolean(event), end: Boolean(event) })
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [saved, setSaved] = useState(false)
@@ -41,6 +44,30 @@ export default function EventForm({ event, types, onSaved }: Props) {
     value: fields[key],
     onChange: (e: { target: { value: string } }) =>
       setFields((prev) => ({ ...prev, [key]: e.target.value })),
+  })
+
+  function setTime(key: 'call_time' | 'start_time' | 'end_time', value: string) {
+    // clearing a time hands it back to the default
+    const next = {
+      start: key === 'start_time' ? value !== '' : manual.start,
+      end: key === 'end_time' ? value !== '' : manual.end,
+    }
+    setManual(next)
+    setFields((prev) => {
+      const times = { ...prev, [key]: value }
+      if (key === 'call_time' && !next.start) times.start_time = addHour(times.call_time)
+      if (key !== 'end_time' && !next.end) times.end_time = addHour(times.start_time)
+      return times
+    })
+  }
+
+  const bindTime = (key: 'call_time' | 'start_time' | 'end_time') => ({
+    type: 'datetime-local',
+    required: true,
+    // keeps the year to four digits
+    max: '9999-12-31T23:59',
+    value: fields[key],
+    onChange: (e: { target: { value: string } }) => setTime(key, e.target.value),
   })
 
   function approvedCount(typeId: number) {
@@ -94,6 +121,11 @@ export default function EventForm({ event, types, onSaved }: Props) {
         Name
         <input required {...bind('name')} />
       </label>
+      <LocationPicker
+        name={fields.venue_name}
+        address={fields.address}
+        onPick={(venue_name, address) => setFields((prev) => ({ ...prev, venue_name, address }))}
+      />
       <label>
         Venue
         <input {...bind('venue_name')} />
@@ -108,15 +140,15 @@ export default function EventForm({ event, types, onSaved }: Props) {
       </label>
       <label>
         Call time
-        <input type="datetime-local" required {...bind('call_time')} />
+        <input {...bindTime('call_time')} />
       </label>
       <label>
         Event start
-        <input type="datetime-local" required {...bind('start_time')} />
+        <input {...bindTime('start_time')} />
       </label>
       <label>
         Event end
-        <input type="datetime-local" required {...bind('end_time')} />
+        <input {...bindTime('end_time')} />
       </label>
       <fieldset className="field-wide quantities">
         <legend>Positions needed</legend>

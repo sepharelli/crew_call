@@ -4,6 +4,7 @@ import type {
   EventFields,
   EventFile,
   EventSummary,
+  Location,
   PendingRequest,
   PositionType,
   Profile,
@@ -31,6 +32,30 @@ export async function fetchProfiles(): Promise<Profile[]> {
     .overrideTypes<Profile[], { merge: false }>()
   if (error) throw error
   return data
+}
+
+export async function fetchLocations(): Promise<Location[]> {
+  const { data, error } = await supabase
+    .from('locations')
+    .select('id, name, address')
+    .order('name')
+  if (error) throw error
+  return data
+}
+
+export async function saveLocation(fields: Omit<Location, 'id'>, id?: string) {
+  const { error } = id
+    ? await supabase.from('locations').update(fields).eq('id', id)
+    : await supabase.from('locations').insert(fields)
+  if (error?.code === '23505') {
+    throw new Error(`There's already a saved location called ${fields.name}.`)
+  }
+  if (error) throw error
+}
+
+export async function deleteLocation(id: string) {
+  const { error } = await supabase.from('locations').delete().eq('id', id)
+  if (error) throw error
 }
 
 export async function saveEvent(

@@ -495,7 +495,7 @@ a.button {
 
 .editor,
 .editor-side,
-.users {
+.side-form {
   display: grid;
   gap: 1rem;
   align-items: start;
@@ -503,8 +503,34 @@ a.button {
 
 .editor > *,
 .editor-side > *,
-.users > * {
+.side-form > * {
   min-width: 0;
+}
+
+.location-picker {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.row-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  font-size: 0.9rem;
+}
+
+.row-links a,
+.link-button {
+  padding: 0.35rem 0;
+}
+
+.link-button {
+  font: inherit;
+  text-decoration: underline;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
 }
 
 .quantities {
@@ -695,7 +721,7 @@ a.button {
     justify-self: start;
   }
 
-  .users {
+  .side-form {
     grid-template-columns: 18rem minmax(0, 1fr);
   }
 

@@ -75,6 +75,12 @@ export type ScheduleEntry = {
   }
 }
 
+export type Location = {
+  id: string
+  name: string
+  address: string | null
+}
+
 export type EventFields = {
   name: string
   organizer: string | null
