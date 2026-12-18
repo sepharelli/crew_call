@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { saveEvent } from '../lib/admin'
 import { addHour, errorMessage, toLocalInput } from '../lib/format'
 import type { EventDetails, PositionType } from '../lib/types'
+import LocationPicker from './LocationPicker'
 
 type Props = {
   event: EventDetails | null
@@ -120,6 +121,11 @@ export default function EventForm({ event, types, onSaved }: Props) {
         Name
         <input required {...bind('name')} />
       </label>
+      <LocationPicker
+        name={fields.venue_name}
+        address={fields.address}
+        onPick={(venue_name, address) => setFields((prev) => ({ ...prev, venue_name, address }))}
+      />
       <label>
         Venue
         <input {...bind('venue_name')} />

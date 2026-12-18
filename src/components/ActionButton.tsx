@@ -25,7 +25,13 @@ export default function ActionButton({ className, label, action, children }: Pro
 
   return (
     <>
-      <button className={className} aria-label={label} disabled={busy} onClick={handleClick}>
+      <button
+        type="button"
+        className={className}
+        aria-label={label}
+        disabled={busy}
+        onClick={handleClick}
+      >
         {children}
       </button>
       {error && (
