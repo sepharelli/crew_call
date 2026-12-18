@@ -43,7 +43,15 @@ After that, admins can promote other users. Nobody can change their own role.
 
 ## Invites and passwords
 
-Until the users page is built, invite people from Authentication > Users > Invite user. The link signs them in and asks for their name, phone and a password.
+Admins invite people by email from the Users page. The link signs them in and asks for their name, phone and a password.
+
+Sending invites needs the service role key, so it goes through the `invite-user` edge function. Deploy it once with:
+
+```
+npx supabase functions deploy invite-user
+```
+
+Supabase sets the keys it needs on its own. Until it's deployed you can still invite from Authentication > Users > Invite user.
 
 In the Supabase Auth URL settings:
 
