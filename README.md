@@ -58,6 +58,10 @@ In the Supabase Auth URL settings:
 - set the Site URL to wherever the app is running (`http://localhost:5173` for local dev)
 - add `<site url>/setup` to the redirect URLs, password reset links go there
 
+## Calendar
+
+Admins get a month and week calendar at `/admin/calendar`. Events run from call time to end time and are colored by staffing: slate when every position is filled, amber when some are, red when nobody is approved yet.
+
 ## Files
 
 Event files go in the private `event-files` bucket under `<event id>/<file>`. `event_files` rejects any path that doesn't start with the event id.
