@@ -1,6 +1,7 @@
 import { FunctionsHttpError } from '@supabase/supabase-js'
 import { supabase } from './supabase'
 import type {
+  CalendarEvent,
   EventFields,
   EventFile,
   EventSummary,
@@ -9,6 +10,7 @@ import type {
   PositionType,
   Profile,
   Role,
+  Staffing,
 } from './types'
 
 const BUCKET = 'event-files'
@@ -166,6 +168,39 @@ export async function fetchRequests(): Promise<PendingRequest[]> {
     const unique = new Map(conflicts.map((other) => [other.id, other]))
     return { ...request, conflicts: [...unique.values()] }
   })
+}
+
+type StaffingRow = EventSummary & {
+  positions: { quantity_needed: number; assignments: { status: string }[] }[]
+}
+
+function staffing({ positions, ...event }: StaffingRow): CalendarEvent {
+  let filled = 0
+  let needed = 0
+  for (const position of positions) {
+    const approved = position.assignments.filter((a) => a.status === 'approved').length
+    filled += Math.min(approved, position.quantity_needed)
+    needed += position.quantity_needed
+  }
+  // an event that needs nobody counts as full
+  const level: Staffing = filled >= needed ? 'full' : filled === 0 ? 'empty' : 'partial'
+  return { ...event, staffing: level, filled, needed }
+}
+
+// overlap rather than containment, so a show running past the edge of the range still shows up
+export async function fetchCalendarEvents(start: Date, end: Date): Promise<CalendarEvent[]> {
+  const { data, error } = await supabase
+    .from('events')
+    .select(
+      `id, name, venue_name, address, call_time, start_time, end_time,
+      positions:event_positions (quantity_needed, assignments (status))`,
+    )
+    .lt('call_time', end.toISOString())
+    .gt('end_time', start.toISOString())
+    .order('call_time')
+    .overrideTypes<StaffingRow[], { merge: false }>()
+  if (error) throw error
+  return data.map(staffing)
 }
 
 export async function decideRequest(id: string, status: 'approved' | 'denied') {

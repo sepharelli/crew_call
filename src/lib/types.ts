@@ -106,3 +106,11 @@ export type PendingRequest = {
   }
   conflicts: EventSummary[]
 }
+
+export type Staffing = 'full' | 'partial' | 'empty'
+
+export type CalendarEvent = EventSummary & {
+  staffing: Staffing
+  filled: number
+  needed: number
+}
