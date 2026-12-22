@@ -1,12 +1,29 @@
 import { useState } from 'react'
-import { assignCrew, removeCrew } from '../lib/admin'
-import { displayName } from '../lib/format'
+import { assignCrew, notifyDecision, removeCrew } from '../lib/admin'
+import { displayName, errorMessage } from '../lib/format'
 import type { CrewPosition, Profile } from '../lib/types'
 import ActionButton from './ActionButton'
 
 type Props = { positions: CrewPosition[]; people: Profile[]; onChange: () => Promise<void> }
 
 export default function CrewPanel({ positions, people, onChange }: Props) {
+  const [emailError, setEmailError] = useState<string | null>(null)
+
+  async function handleAssigned(position: CrewPosition, userId: string) {
+    setEmailError(null)
+    await onChange()
+    // only people who asked for the spot get an email
+    const request = position.assignments.find((a) => a.user_id === userId)
+    if (!request) return
+    try {
+      await notifyDecision(request.id)
+    } catch (e) {
+      setEmailError(
+        `Assigned, but the email to ${displayName(request.profile)} didn't go out: ${errorMessage(e)}`,
+      )
+    }
+  }
+
   return (
     <section className="card">
       <h2>Crew</h2>
@@ -14,8 +31,19 @@ export default function CrewPanel({ positions, people, onChange }: Props) {
         <p className="muted">Set how many of each position you need and save first.</p>
       )}
       {positions.map((position) => (
-        <PositionCrew key={position.id} position={position} people={people} onChange={onChange} />
+        <PositionCrew
+          key={position.id}
+          position={position}
+          people={people}
+          onChange={onChange}
+          onAssigned={handleAssigned}
+        />
       ))}
+      {emailError && (
+        <p className="form-error" role="alert">
+          {emailError}
+        </p>
+      )}
     </section>
   )
 }
@@ -24,10 +52,12 @@ function PositionCrew({
   position,
   people,
   onChange,
+  onAssigned,
 }: {
   position: CrewPosition
   people: Profile[]
   onChange: () => Promise<void>
+  onAssigned: (position: CrewPosition, userId: string) => Promise<void>
 }) {
   const [picked, setPicked] = useState('')
   const { type, quantity_needed } = position
@@ -80,7 +110,7 @@ function PositionCrew({
               if (!picked) throw new Error('Pick someone first.')
               await assignCrew(position.id, picked)
               setPicked('')
-              await onChange()
+              await onAssigned(position, picked)
             }}
           >
             Assign

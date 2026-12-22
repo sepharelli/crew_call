@@ -219,11 +219,26 @@ export async function setRole(userId: string, role: Role) {
   if (error) throw error
 }
 
-export async function inviteUser(email: string) {
-  const { error } = await supabase.functions.invoke('invite-user', { body: { email } })
+async function callFunction(name: string, body: object, fallback: string) {
+  const { error } = await supabase.functions.invoke(name, { body })
   if (error instanceof FunctionsHttpError) {
-    const body = await error.context.json().catch(() => null)
-    throw new Error(body?.error ?? "Couldn't send the invite.")
+    const response = await error.context.json().catch(() => null)
+    throw new Error(response?.error ?? fallback)
   }
   if (error) throw error
 }
+
+export const inviteUser = (email: string) =>
+  callFunction('invite-user', { email }, "Couldn't send the invite.")
+
+// Emails the crew member about an approved or denied request. The server doesn't
+// know anyone's time zone, so call times in the email use the admin's.
+export const notifyDecision = (assignmentId: string) =>
+  callFunction(
+    'notify-decision',
+    {
+      assignment_id: assignmentId,
+      time_zone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    },
+    "Couldn't send the email.",
+  )

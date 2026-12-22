@@ -1,10 +1,11 @@
 import { TriangleAlert } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import ActionButton from '../components/ActionButton'
 import LoadError from '../components/LoadError'
 import Loading from '../components/Loading'
-import { decideRequest, fetchRequests } from '../lib/admin'
-import { displayName, formatDate, formatTime, formatTimeFrom } from '../lib/format'
+import { decideRequest, fetchRequests, notifyDecision } from '../lib/admin'
+import { displayName, errorMessage, formatDate, formatTime, formatTimeFrom } from '../lib/format'
 import type { EventSummary, PendingRequest } from '../lib/types'
 import { useLoad } from '../lib/useLoad'
 
@@ -13,6 +14,19 @@ const timeWindow = (event: EventSummary) =>
 
 export default function Requests() {
   const { loading, data: requests, error, reload } = useLoad(fetchRequests)
+  const [emailError, setEmailError] = useState<string | null>(null)
+
+  async function handleDecided(request: PendingRequest) {
+    setEmailError(null)
+    await reload()
+    try {
+      await notifyDecision(request.id)
+    } catch (e) {
+      setEmailError(
+        `Saved, but the email to ${displayName(request.profile)} didn't go out: ${errorMessage(e)}`,
+      )
+    }
+  }
 
   if (loading) return <Loading />
 
@@ -20,6 +34,11 @@ export default function Requests() {
     <>
       <h1>Requests</h1>
       {error && <LoadError message={error} onRetry={reload} />}
+      {emailError && (
+        <p className="form-error" role="alert">
+          {emailError}
+        </p>
+      )}
       {requests?.length === 0 && (
         <div className="card">
           <p className="muted">No pending requests.</p>
@@ -41,7 +60,7 @@ export default function Requests() {
             </thead>
             <tbody>
               {requests.map((request) => (
-                <RequestRow key={request.id} request={request} onChange={reload} />
+                <RequestRow key={request.id} request={request} onDecided={handleDecided} />
               ))}
             </tbody>
           </table>
@@ -53,10 +72,10 @@ export default function Requests() {
 
 function RequestRow({
   request,
-  onChange,
+  onDecided,
 }: {
   request: PendingRequest
-  onChange: () => Promise<void>
+  onDecided: (request: PendingRequest) => Promise<void>
 }) {
   const { position, conflicts } = request
   const { event, type, quantity_needed } = position
@@ -66,7 +85,7 @@ function RequestRow({
 
   const decide = (status: 'approved' | 'denied') => async () => {
     await decideRequest(request.id, status)
-    await onChange()
+    await onDecided(request)
   }
 
   return (
