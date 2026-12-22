@@ -62,10 +62,53 @@ In the Supabase Auth URL settings:
 
 Admins get a month and week calendar at `/admin/calendar`. Events run from call time to end time and are colored by staffing: slate when every position is filled, amber when some are, red when nobody is approved yet.
 
+## Emails
+
+Crew get an email when a request is approved or denied. It's sent by the `notify-decision` function, which works with Resend, Postmark or SendGrid:
+
+```
+npx supabase secrets set EMAIL_PROVIDER=resend EMAIL_API_KEY=<key> EMAIL_FROM=crew@example.com SITE_URL=https://example.netlify.app
+npx supabase functions deploy notify-decision
+```
+
+`EMAIL_PROVIDER` is `resend`, `postmark` or `sendgrid`, and `EMAIL_FROM` has to be an address that provider has verified. If an email can't be sent the decision is still saved and the admin sees a message about it.
+
+Invites and password resets come from Supabase Auth instead. Its built in mailer only sends to people on your Supabase team, so set up custom SMTP in the Auth settings before inviting crew.
+
 ## Files
 
 Event files go in the private `event-files` bucket under `<event id>/<file>`. `event_files` rejects any path that doesn't start with the event id.
 
 ## Retention
 
-A nightly cron job deletes events that ended over a year ago, along with their positions, assignments and file records. It doesn't remove the files in storage yet, that needs an edge function.
+Two nightly cron jobs keep a rolling year of events:
+
+- `delete-old-events` (08:00 UTC) deletes events that ended over a year ago, along with their positions, assignments and file records.
+- `remove-old-files` (08:30 UTC) calls the `cleanup-files` function, which removes anything in the bucket that belongs to an event that's gone.
+
+The second one needs a shared secret. Make one up (`openssl rand -hex 32` works), then:
+
+```
+npx supabase secrets set CRON_SECRET=<secret>
+npx supabase functions deploy cleanup-files
+```
+
+and give the database the same secret and the function's address in the SQL editor:
+
+```sql
+select vault.create_secret('https://<project ref>.supabase.co/functions/v1/cleanup-files', 'cleanup_url');
+select vault.create_secret('<secret>', 'cron_secret');
+```
+
+`select * from cron.job_run_details order by start_time desc limit 10;` shows whether the jobs ran. What the function sent back is in `net._http_response` for a few hours, and in the function logs.
+
+## Deploying
+
+The site is on Netlify, `netlify.toml` has the build settings.
+
+1. In Netlify, add a new site from the GitHub repo.
+2. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as environment variables before the first build. They get baked in at build time, so redeploy if they change.
+3. In the Supabase Auth URL settings, change the Site URL to the Netlify address and add `<netlify url>/setup` to the redirect URLs. Keep the localhost one if you still develop against the same project.
+4. Set `SITE_URL` to the same address so links in emails work (see Emails).
+
+After that every push to `main` deploys.
