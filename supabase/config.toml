@@ -1,0 +1,5 @@
+project_id = "crew_call"
+
+# called by cron with its own secret instead of a user token
+[functions.cleanup-files]
+verify_jwt = false
